@@ -26,7 +26,11 @@ export default function ProbarPage() {
     return () => clearInterval(t);
   }, []);
 
-  useEffect(() => fin.current?.scrollIntoView({ block: "nearest" }), [mensajes.length]);
+  // Con llaves: en navegadores nuevos scrollIntoView devuelve una promesa y React
+  // la tomaría como función de limpieza.
+  useEffect(() => {
+    void fin.current?.scrollIntoView({ block: "nearest" });
+  }, [mensajes.length]);
 
   async function enviar(mensaje: string) {
     if (!mensaje.trim() || enviando) return;

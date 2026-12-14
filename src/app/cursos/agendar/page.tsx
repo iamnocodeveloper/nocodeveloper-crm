@@ -91,7 +91,7 @@ export default async function AgendarPage({
           <div className="mt-2 space-y-2">
             {[...porDia.entries()].map(([dia, slots], i) => (
               <details key={dia} open={i === 0} className="rounded-xl border border-border px-4 py-3">
-                <summary className="cursor-pointer text-sm font-semibold capitalize">{dia}</summary>
+                <summary className="cursor-pointer text-sm font-semibold first-letter:uppercase">{dia}</summary>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {slots.map((s) => (
                     <label key={s.startUtc} className="cursor-pointer">
