@@ -1,4 +1,4 @@
-import { count } from "drizzle-orm";
+import { count, eq, like, sql } from "drizzle-orm";
 import type { getDb } from "@/lib/db";
 import { schema } from "@/lib/db";
 import { newId } from "@/lib/db/ids";
@@ -123,6 +123,26 @@ function diaHabil(now: Date, n: number): string {
   return fecha;
 }
 
+/** La demo nació como «Horizonte»: renombra lo sembrado sin tocar lo demás. */
+export async function renombrarDemo(db: Db): Promise<void> {
+  const antes = "Instituto Nocturno Horizonte";
+  await db
+    .update(schema.organization)
+    .set({
+      name: INSTITUTO,
+      metadata: sql`replace(${schema.organization.metadata}, '"name":"Horizonte"', '"name":"NoCodeveloper"')`,
+    })
+    .where(eq(schema.organization.name, antes));
+  await db
+    .update(schema.kbEntry)
+    .set({ content: sql`replace(${schema.kbEntry.content}, ${antes}, ${INSTITUTO})` })
+    .where(like(schema.kbEntry.content, `%${antes}%`));
+  await db
+    .update(schema.agentProfile)
+    .set({ greeting: sql`replace(${schema.agentProfile.greeting}, ${antes}, ${INSTITUTO})` })
+    .where(like(schema.agentProfile.greeting, `%${antes}%`));
+}
+
 export async function seedEscuela(db: Db): Promise<boolean> {
   const [orgs] = await db.select({ n: count() }).from(schema.organization);
   if ((orgs?.n ?? 0) > 0) return false;
@@ -135,7 +155,7 @@ export async function seedEscuela(db: Db): Promise<boolean> {
       name: INSTITUTO,
       slug: "principal",
       metadata: JSON.stringify({
-        branding: { name: "Horizonte", accent: "#4f46e5", currency: "MXN", favicon: null },
+        branding: { name: "NoCodeveloper", accent: "#4f46e5", currency: "MXN", favicon: null },
       }),
     });
 

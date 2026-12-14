@@ -80,7 +80,18 @@ function createAuth() {
         if (ctx.path === "/sign-up/email") {
           const correo = (ctx.body as { email?: string } | undefined)?.email;
           const ajeno = demoEscuela() && !puedeSerDueno(correo);
-          if (!isInternalSignup() && (ajeno || !(await isPublicSignupAllowed()))) {
+          if (!isInternalSignup() && ajeno) {
+            throw new APIError("FORBIDDEN", {
+              message:
+                "Demo: ese correo no está autorizado como dueño. Usa tu correo de administrador del CRM.",
+            });
+          }
+          if (!isInternalSignup() && demoEscuela() && !(await isPublicSignupAllowed())) {
+            throw new APIError("FORBIDDEN", {
+              message: "Demo: la cuenta de dueño ya existe. Entra en «Inicia sesión».",
+            });
+          }
+          if (!isInternalSignup() && !(await isPublicSignupAllowed())) {
             throw new APIError("FORBIDDEN", {
               message:
                 "El registro está cerrado",

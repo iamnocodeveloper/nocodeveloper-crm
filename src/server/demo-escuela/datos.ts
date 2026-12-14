@@ -1,9 +1,9 @@
 /**
- * DEMO «Instituto Nocturno Horizonte»: estudios superiores en horario de noche
+ * DEMO «Instituto Nocturno NoCodeveloper»: estudios superiores en horario de noche
  * para adultos. Institución ficticia; precios y fechas son de ejemplo.
  */
 
-export const INSTITUTO = "Instituto Nocturno Horizonte";
+export const INSTITUTO = "Instituto Nocturno NoCodeveloper";
 
 export type Curso = {
   slug: string;

@@ -26,6 +26,7 @@ export default function RegisterPage() {
     if (err) {
       if (err.status === 403) {
         setError(
+          err.message?.startsWith("Demo:") ? err.message :
           "El registro está cerrado. Si tu negocio ya usa la app, pide acceso al propietario."
         );
       } else if (err.status === 429) {
