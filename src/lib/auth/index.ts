@@ -1,4 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
+import { demoEscuela, puedeSerDueno } from "@/server/demo-escuela/modo";
 import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
@@ -77,7 +78,9 @@ function createAuth() {
         }
         // Registro público cerrado tras la primera organización (FR-060).
         if (ctx.path === "/sign-up/email") {
-          if (!isInternalSignup() && !(await isPublicSignupAllowed())) {
+          const correo = (ctx.body as { email?: string } | undefined)?.email;
+          const ajeno = demoEscuela() && !puedeSerDueno(correo);
+          if (!isInternalSignup() && (ajeno || !(await isPublicSignupAllowed()))) {
             throw new APIError("FORBIDDEN", {
               message:
                 "El registro está cerrado",

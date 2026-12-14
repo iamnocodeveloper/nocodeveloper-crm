@@ -2,6 +2,7 @@ import { count, eq, sql } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { newId } from "@/lib/db/ids";
 import { saasModeEnabled } from "@/server/saas/mode";
+import { demoEscuela, puedeSerDueno } from "@/server/demo-escuela/modo";
 import { createTenant } from "@/server/saas/tenant";
 
 /** Etapas sembradas del pipeline (US2). */
@@ -42,7 +43,21 @@ export async function onUserCreated(
     const [orgs] = await tx
       .select({ n: count() })
       .from(schema.organization);
-    if ((orgs?.n ?? 0) > 0) return;
+    if ((orgs?.n ?? 0) > 0) {
+      if (demoEscuela() && !opts.internal && puedeSerDueno(opts.email)) {
+        const [miembros] = await tx.select({ n: count() }).from(schema.member);
+        const [org] = await tx
+          .select({ id: schema.organization.id })
+          .from(schema.organization)
+          .limit(1);
+        if ((miembros?.n ?? 0) === 0 && org) {
+          await tx.insert(schema.member).values({
+            id: newId("member"), organizationId: org.id, userId, role: "owner",
+          });
+        }
+      }
+      return;
+    }
 
     const orgId = newId("organization");
     await tx.insert(schema.organization).values({

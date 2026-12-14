@@ -30,6 +30,9 @@ RUN pnpm exec esbuild scripts/migrate.mjs --bundle --platform=node \
 RUN pnpm exec esbuild scripts/seed/demo.ts --bundle --platform=node \
     --format=esm --outfile=seed-demo.bundle.mjs --alias:@=./src \
     --banner:js="import { createRequire } from 'module'; const require = createRequire(import.meta.url);"
+RUN pnpm exec esbuild scripts/seed/escuela.ts --bundle --platform=node \
+    --format=esm --outfile=seed-escuela.bundle.mjs --alias:@=./src \
+    --banner:js="import { createRequire } from 'module'; const require = createRequire(import.meta.url);"
 
 FROM node:22.23.4-alpine AS runner
 WORKDIR /app
@@ -53,6 +56,7 @@ COPY --from=builder --chown=nocodeveloper:nocodeveloper /app/.next/static ./.nex
 COPY --from=builder --chown=nocodeveloper:nocodeveloper /app/public ./public
 COPY --from=builder --chown=nocodeveloper:nocodeveloper /app/migrate.bundle.mjs ./migrate.mjs
 COPY --from=builder --chown=nocodeveloper:nocodeveloper /app/seed-demo.bundle.mjs ./seed-demo.mjs
+COPY --from=builder --chown=nocodeveloper:nocodeveloper /app/seed-escuela.bundle.mjs ./seed-escuela.mjs
 COPY --from=builder --chown=nocodeveloper:nocodeveloper /app/drizzle ./drizzle
 # Nombre propio a propósito: la imagen de node ya trae su docker-entrypoint.sh
 # (antepone `node` si el primer argumento no es un comando) y el nuestro le
@@ -74,4 +78,4 @@ HEALTHCHECK --interval=15s --timeout=5s --start-period=40s --retries=5 \
 
 ENTRYPOINT ["nocodeveloper-entrypoint.sh"]
 # Migrar al BOOT del contenedor nuevo y arrancar el server standalone
-CMD ["sh", "-c", "node migrate.mjs && node server.js"]
+CMD ["sh", "-c", "node migrate.mjs && node seed-escuela.mjs && node server.js"]

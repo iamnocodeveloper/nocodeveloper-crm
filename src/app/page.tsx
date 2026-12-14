@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getSessionOrNull } from "@/lib/auth/session";
 import { guideFirst } from "@/server/onboarding/guide";
+import { demoEscuela } from "@/server/demo-escuela/modo";
 
 export const dynamic = "force-dynamic";
 
@@ -11,6 +12,7 @@ export const dynamic = "force-dynamic";
  */
 export default async function Home() {
   const session = await getSessionOrNull();
+  if (!session && demoEscuela()) redirect("/cursos");
   if (session && (await guideFirst(session))) redirect("/onboarding");
   redirect("/inbox");
 }
