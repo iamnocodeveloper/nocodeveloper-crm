@@ -15,9 +15,14 @@ export default function CursosLayout({ children }: Readonly<{ children: React.Re
           <Link href="/cursos" className="font-serif text-xl italic">
             🌙 {INSTITUTO}
           </Link>
-          <Link href="/login" className="text-sm font-semibold text-text-2 hover:text-foreground">
-            Acceso del personal
-          </Link>
+          <nav className="flex items-center gap-4 text-sm font-semibold text-text-2">
+            <Link href="/cursos/probar" className="hover:text-foreground">
+              Chat de prueba
+            </Link>
+            <Link href="/login" className="hover:text-foreground">
+              Personal
+            </Link>
+          </nav>
         </div>
       </header>
       <main className="mx-auto max-w-5xl px-4 py-8">{children}</main>

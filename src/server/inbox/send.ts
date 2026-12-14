@@ -1,4 +1,6 @@
 import { and, eq } from "drizzle-orm";
+import { demoEscuela } from "@/server/demo-escuela/modo";
+import { enviarDemo } from "@/server/demo-escuela/enviar";
 import { getDb, schema } from "@/lib/db";
 import { newId } from "@/lib/db/ids";
 import { graphRequest, MetaApiError, normalizeRecipient } from "@/lib/meta/client";
@@ -517,6 +519,10 @@ export async function sendText(input: {
   /** 039: id local del mensaje al que se responde citando. */
   replyToMessageId?: string;
 }): Promise<SendResult> {
+  if (demoEscuela()) {
+    const demo = await enviarDemo(input);
+    if (demo) return demo;
+  }
   const target = await prepareSend(
     input.conversationId,
     input.organizationId,

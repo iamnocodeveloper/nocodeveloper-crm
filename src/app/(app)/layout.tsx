@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
+import { demoEscuela } from "@/server/demo-escuela/modo";
 import { headers } from "next/headers";
 import { getSessionOrNull } from "@/lib/auth/session";
 import { leerSesion } from "@/lib/auth/leer-sesion";
@@ -56,6 +58,11 @@ export default async function AppLayout({
         <>
           <AvisoCuentaBanner aviso={avisoCuenta} />
           <AvisoIaBanner aviso={aviso} />
+          {demoEscuela() && (
+            <Link href="/conectar" className="block border-b border-border bg-subtle px-4 py-2 text-center text-sm font-semibold">
+              Demo de prueba · Probar y conectar →
+            </Link>
+          )}
         </>
       }
     >

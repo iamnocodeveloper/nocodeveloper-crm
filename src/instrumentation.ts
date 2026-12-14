@@ -17,5 +17,9 @@ export async function register(): Promise<void> {
     await encryptLegacySecrets();
     resumeDispatch();
     resumeWebhooks();
+    if (process.env.DEMO_ESCUELA === "on") {
+      const { reanudarQr } = await import("./server/demo-escuela/qr");
+      void reanudarQr();
+    }
   }
 }
